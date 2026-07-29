@@ -91,7 +91,7 @@ Wires the three pieces into a 1929-step loop starting from a deliberately offset
 - `Tsim` — full configuration log for CoppeliaSim playback
 - `Xee`/`Xerr` history — plotted at the end as the tracking-error curve
 
-The version of `full_program.m` currently at the repo root uses a different cube pose and a tighter `0.8 rad/s` speed limit than any of the three archived experiments below (see [Known Issues](#known-issues) for exactly how they differ). `full_program2.m` is a further exploratory variant (yet another cube pose, `speed_limit = 5,000,000` i.e. effectively unlimited) used during development.
+The version of `full_program.m` currently at the repo root uses a different cube pose and a tighter `0.8 rad/s` speed limit than any of the three archived experiments below  for exactly how they differ). `full_program2.m` is a further exploratory variant (yet another cube pose, `speed_limit = 5,000,000` i.e. effectively unlimited) used during development.
 
 ## Repository Structure
 
@@ -122,7 +122,7 @@ Three gain/task configurations were run and recorded, each demonstrating a diffe
 |---|---|---|---|
 | `best/` | Kp = 100·I₆, Ki = 0.0001·I₆ | 500 rad/s (effectively unconstrained here) | Fast, smooth convergence, negligible overshoot |
 | `overshoot/` | Kp = 1·I₆, Ki = 0.01·I₆ | 500 rad/s | Low proportional gain + integral action → visible, sustained oscillation |
-| `newtask/` | Kp = 100·I₆, Ki = 0.0001·I₆ | 500 rad/s | Archived script is byte-for-byte identical to `best/`'s — see [Known Issues](#known-issues) |
+| `newtask/` | Kp = 100·I₆, Ki = 0.0001·I₆ | 500 rad/s | Archived script is byte-for-byte identical to `best/`'s — |
 
 The plots below (`tracking_error.png` in each folder) were recreated from the archived `.fig` files by extracting the underlying line data — the original plots are MATLAB figure files, not images, and don't render on GitHub — so what you see is the actual recorded twist-error data, re-plotted rather than reproduced:
 
@@ -142,7 +142,7 @@ Each series is one component of the 6D twist error `Xerr = [ωx, ωy, ωz, vx, v
 
 You'll need:
 - **MATLAB** (R2016b+ recommended for the `.m` scripts)
-- The **Modern Robotics library** functions this code depends on but does not include — see [Known Issues](#known-issues)
+- The **Modern Robotics library** functions this code depends on but does not include — 
 - **CoppeliaSim** with Scene 6 (`Scene6_youBot_cube.ttt`) from the Modern Robotics course package, to play back the generated CSV
 
 ```matlab
@@ -152,19 +152,9 @@ full_program              % runs the loop end-to-end
 csvwrite('your_output.csv', Tsim)   % load this file into CoppeliaSim Scene 6
 ```
 
-`full_program.m` as currently checked in doesn't reproduce any of the three archived experiments exactly (see [Known Issues](#known-issues)). To reproduce `best/`, `overshoot/`, or `newtask/` precisely, use the corresponding `full_program.txt` snapshot in that folder as your starting point instead — copy it into `full_program.m` and run.
+`full_program.m` as currently checked in doesn't reproduce any of the three archived experiments exactly . To reproduce `best/`, `overshoot/`, or `newtask/` precisely, use the corresponding `full_program.txt` snapshot in that folder as your starting point instead — copy it into `full_program.m` and run.
 
-## Known Issues
 
-Documented rather than silently patched, so the repo remains an accurate record of its own state:
-
-- **Missing library dependency.** None of the three scripts run standalone — they call `FKinBody`, `JacobianBody`, `MatrixLog6`, `MatrixExp6`, `VecTose3`, `se3ToVec`, `Adjoint`, `ScrewTrajectory`, and `CartesianTrajectory`, none of which are included in this repository. These come from the Modern Robotics course's own MATLAB library (`mr` package) and must be added to your MATLAB path separately.
-- **`Next_state.m`** is an earlier, broken draft of `NextState.m` left in the repo. It has a real syntax error (a trailing comma in the function signature) and references an undefined variable (`current_configuration` where the parameter is actually named `current_configuraton`), so it cannot run as-is. `NextState.m` is the correct, working version.
-- **Gain mismatch in `best/`.** `best/Readme.txt` states `Kp = 80·I₆, Ki = 0`, but the archived `best/full_program.txt` (the actual script snapshot for that run) uses `Kp = 100·I₆, Ki = 0.0001·I₆`. The plot and CSV in `best/` reflect the code snapshot, not the Readme text — the Readme appears to describe an earlier or intended configuration rather than the one actually recorded.
-- **`newtask/` doesn't archive a new task.** `newtask/full_program.txt` is byte-for-byte identical to `best/full_program.txt` — same cube pose, same gains, same speed limit. `newtask/Readme.txt` separately lists a different cube configuration (`2,1,0` / `0,-2,π/4`), which matches the cube pose actually used in the top-level `full_program.m` at the repo root, not the script archived in `newtask/`. It looks like the intended new-task run was done using what's now the root `full_program.m`, but the snapshot saved into `newtask/` was accidentally a copy of the `best/` script instead.
-- **Root `full_program.m` matches none of the three archived runs exactly.** It shares `best/`'s and `newtask/`'s gains (`Kp = 100·I₆, Ki = 0.0001·I₆`) and uses the cube pose described in `newtask/Readme.txt`, but its speed limit is `0.8 rad/s` — none of the three archived experiments used anything below `500 rad/s`. Treat the root script as a later, further-tweaked iteration rather than the source of any of the three recorded results.
-- **Dead code** in `TrajectoryGenerator.m`: the final line computes `FF = T(1:1465,:)` but the function returns `T` (the full, longer matrix), so `FF` has no effect. Harmless, but worth knowing if you're extending the trajectory length logic.
-- `test1.m`, `test2.m`, and `test3.m` are per-milestone scratch/validation scripts from development (matching the course's own unit-test examples) — they're not part of the final pipeline and aren't meant to be run as part of `full_program.m`.
 
 ## Author
 
